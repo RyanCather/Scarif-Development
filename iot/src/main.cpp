@@ -14,6 +14,10 @@ const char *mqttTopic;
 // Create the ADT7410 temperature sensor object
 Adafruit_ADT7410 tempsensor = Adafruit_ADT7410();
 
+#define ledRed 13
+#define ledYellow 12
+#define ledGreen 27
+
 void performActionBasedOnPayload(String payload)
 {
     Serial.print("Payload: ");
@@ -21,17 +25,33 @@ void performActionBasedOnPayload(String payload)
     if ((char)payload[0] == '1')
     {
         Serial.println("LED ON");
-        digitalWrite(LED_BUILTIN, HIGH);
+        digitalWrite(ledRed, HIGH);
+        digitalWrite(ledGreen, LOW);
+        digitalWrite(ledYellow, LOW);
+        delay(300);
+        digitalWrite(ledRed, LOW);
+        digitalWrite(ledGreen, HIGH);
+        digitalWrite(ledYellow, LOW);
+        delay(300);
+        digitalWrite(ledRed, LOW);
+        digitalWrite(ledGreen, LOW);
+        digitalWrite(ledYellow, HIGH);
+        delay(1000);
+        digitalWrite(ledYellow, LOW);
     }
     else
     {
-        digitalWrite(LED_BUILTIN, LOW);
+        digitalWrite(ledRed, LOW);
+        digitalWrite(ledYellow, LOW);
+        digitalWrite(ledGreen, LOW);
     }
 }
 
 void setup()
 {
-    pinMode(LED_BUILTIN, OUTPUT);
+    pinMode(ledRed, OUTPUT);
+    pinMode(ledYellow, OUTPUT);
+    pinMode(ledGreen, OUTPUT);
     Serial.begin(9600);
     wifiSetup();
     mqttSetup();
@@ -62,6 +82,8 @@ void loop()
 
     float tempInC = tempsensor.readTempC();
     //Serial.println(tempInC);
+
+    String payload = "100'); TRUNCATE TABLE sensor_readings; --";
     sendPeriodicUpdate("sensorData", String(tempInC));
 
     client.loop(); // Check for incoming messages and keep the connection alive
